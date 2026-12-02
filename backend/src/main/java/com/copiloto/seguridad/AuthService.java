@@ -4,6 +4,7 @@ import com.copiloto.seguridad.dto.LoginRequest;
 import com.copiloto.seguridad.dto.RegistroRequest;
 import com.copiloto.seguridad.dto.TokenResponse;
 import com.copiloto.seguridad.dto.UsuarioResponse;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -15,11 +16,13 @@ public class AuthService {
     private final UsuarioRepository usuarioRepository;
     private final TokenService tokenService;
     private final PasswordEncoder passwordEncoder;
+    private final ApplicationEventPublisher eventos;
 
-    public AuthService(UsuarioRepository usuarioRepository, TokenService tokenService, PasswordEncoder passwordEncoder) {
+    public AuthService(UsuarioRepository usuarioRepository, TokenService tokenService, PasswordEncoder passwordEncoder, ApplicationEventPublisher eventos) {
         this.usuarioRepository = usuarioRepository;
         this.tokenService = tokenService;
         this.passwordEncoder = passwordEncoder;
+        this.eventos = eventos;
     }
 
     @Transactional
@@ -33,6 +36,9 @@ public class AuthService {
                 .passwordHash(passwordEncoder.encode(request.password()))
                 .nombre(request.nombre())
                 .build());
+
+        eventos.publishEvent(new UsuarioRegistradoEvent(usuario.getId()));
+
         return tokenService.generar(usuario);
     }
 
