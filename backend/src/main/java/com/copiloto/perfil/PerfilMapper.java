@@ -18,6 +18,7 @@ final class PerfilMapper {
         return new PerfilResponse(
                 perfil.getTitulo(),
                 perfil.getResumen(),
+                // Es true si el CV no es null y no está en blanco
                 perfil.getCvTexto() != null && !perfil.getCvTexto().isBlank(),
                 experiencias.stream().map(PerfilMapper::experiencia).toList(),
                 habilidades.stream().map(PerfilMapper::habilidad).toList()

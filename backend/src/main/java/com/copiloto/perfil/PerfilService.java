@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 @Service
-class PerfilService {
+public class PerfilService {
 
     private final PerfilRepository perfilRepository;
     private final ExperienciaRepository experienciaRepository;
@@ -59,5 +59,30 @@ class PerfilService {
                 habilidadRepository.findByPerfilIdOrderByNombreAsc(perfil.getId())
 
         );
+    }
+
+    /**
+     * Guarda el texto extraído del CV en el perfil del usuario.
+     *
+     * Está aquí, y no en CvService, por tres motivos:
+     *
+     * 1. Transacción: el cambio en la entidad solo se guarda (dirty checking) si se
+     *    hace dentro de una transacción. Al llamarse desde otra clase (CvService),
+     *    la llamada pasa por el proxy de Spring y el @Transactional se aplica.
+     *    Si estuviera en CvService y se llamara desde otro método de la misma clase,
+     *    la anotación se ignoraría y el texto no se guardaría.
+     *
+     * 2. Transacción corta: CvService lee el PDF (y más adelante llamará a la IA)
+     *    fuera de cualquier transacción. Aquí solo se abre durante el instante del
+     *    guardado, para no tener ocupada una conexión a la base de datos mientras
+     *    se hacen operaciones lentas.
+     *
+     * 3. Encapsulación: el paquete perfil.cv no necesita acceder a la entidad Perfil.
+     *    Así la entidad y el metodo buscar() no tienen que ser públicos, y solo este
+     *    metodo queda expuesto al resto del módulo.
+     */
+    @Transactional
+    public void guardarTextoCv(Long usuarioId, String textoExtraido) {
+        buscar(usuarioId).guardarTextoCv(textoExtraido);
     }
 }
