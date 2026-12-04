@@ -1,6 +1,9 @@
 package com.copiloto.perfil.cv;
 
+import com.copiloto.ia.ExtractorPerfil;
+import com.copiloto.ia.PerfilExtraido;
 import com.copiloto.perfil.PerfilService;
+import com.copiloto.perfil.dto.PerfilPropuesto;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,12 +12,15 @@ class CvService {
 
     private static final int VISTA_PREVIA_MAX_LENGTH = 500; // Longitud máxima para la vista previa del CV
 
-    private final ExtractorTextoPdf extractor;
+    private final ExtractorTextoPdf extractorTexto;
     private final PerfilService perfilService;
+    private final ExtractorPerfil extractorPerfil;
 
-    CvService(ExtractorTextoPdf extractor, PerfilService perfilService) {
-        this.extractor = extractor;
+
+    CvService(ExtractorTextoPdf extractorTexto, PerfilService perfilService, ExtractorPerfil extractorPerfil) {
+        this.extractorTexto = extractorTexto;
         this.perfilService = perfilService;
+        this.extractorPerfil = extractorPerfil;
     }
 
     /**
@@ -25,9 +31,15 @@ class CvService {
      * que abre su propia transacción solo durante el instante en que escribe.
      */
     CvResponse upload(Long usuarioId, byte[] file) {
-        String textoExtraido = extractor.extractTextFromPdf(file);
+        String textoExtraido = extractorTexto.extractTextFromPdf(file);
         perfilService.guardarTextoCv(usuarioId, textoExtraido);
         return new CvResponse(textoExtraido.length(), vistaPrevia(textoExtraido));
+    }
+
+    PerfilPropuesto generarPropuesta(Long usuarioId) {
+        String texto = perfilService.textoCv(usuarioId);
+        PerfilExtraido perfilExtraido = extractorPerfil.extraerPerfil(texto);
+        return PropuestaMapper.convertir(perfilExtraido);
     }
 
     private String vistaPrevia(String textoExtraido) {
