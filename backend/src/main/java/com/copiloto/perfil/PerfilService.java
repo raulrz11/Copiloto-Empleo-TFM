@@ -1,13 +1,14 @@
 package com.copiloto.perfil;
 
-import com.copiloto.perfil.dto.PerfilRequest;
-import com.copiloto.perfil.dto.PerfilResponse;
+import com.copiloto.perfil.dto.*;
 import com.copiloto.seguridad.UsuarioRegistradoEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import java.util.List;
 
 @Service
 public class PerfilService {
@@ -61,6 +62,10 @@ public class PerfilService {
         );
     }
 
+    private static <T> List<T> lista(List<T> valores) {
+        return valores == null ? List.of() : valores;
+    }
+
     /**
      * Guarda el texto extraído del CV en el perfil del usuario.
      *
@@ -84,5 +89,60 @@ public class PerfilService {
     @Transactional
     public void guardarTextoCv(Long usuarioId, String textoExtraido) {
         buscar(usuarioId).guardarTextoCv(textoExtraido);
+    }
+
+    // Misma logica que guardarTextoCv: encapsulación y transacción corta
+    @Transactional(readOnly = true)
+    public String textoCv(Long usuarioId) {
+        String texto = buscar(usuarioId).getCvTexto();
+
+        if (texto == null || texto.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "No hay texto de CV, primero tienes que subir tu CV");
+        }
+
+        return texto;
+    }
+
+    /*------------------------Metodo para aplicar la prouesta del CV------------------------*/
+    // Este metodo va en PerfilService y no en CvService porque es el perfil el que se encarga de guardar los datos, y asi no rompemos la encapsulacion.
+
+    /**
+     * Aplica al perfil una propuesta revisada por el usuario, todo en una transaccion:
+     * si algo falla, no se guarda nada (nunca queda un perfil importado a medias).
+     */
+    @Transactional
+    public PerfilResponse guardarPropuesta(Long usuarioId, PerfilPropuesto perfilPropuesto) {
+        Perfil perfil = buscar(usuarioId);
+
+        perfil.actualizarDatos(
+                perfilPropuesto.titulo() != null ? perfilPropuesto.titulo() : perfil.getTitulo(),
+                perfilPropuesto.resumen() != null ? perfilPropuesto.resumen() : perfil.getResumen()
+        );
+
+        // Para SUSTITUIR las experiencias en lugar de añadirlas, borra antes las actuales:
+        // experienciaRepository.deleteAll(experienciaRepository.findByPerfilIdOrderByFechaInicioDesc(perfil.getId()));
+        for (ExperienciaRequest experiencia : lista(perfilPropuesto.experiencias())){
+            experienciaRepository.save(Experiencia.builder()
+                    .perfil(perfil)
+                    .tipo(experiencia.tipo())
+                    .titulo(experiencia.titulo())
+                    .organizacion(experiencia.organizacion())
+                    .url(experiencia.url())
+                    .fechaInicio(experiencia.fechaInicio())
+                    .fechaFin(experiencia.fechaFin())
+                    .descripcion(experiencia.descripcion())
+                    .habilidades(experiencia.habilidades())
+                    .build());
+        }
+
+        for (String nombre : lista(perfilPropuesto.habilidades())){
+            String limpio = nombre.trim();
+            if (!habilidadRepository.existsByPerfilIdAndNombreIgnoreCase(perfil.getId(), limpio)){
+                habilidadRepository.save(new Habilidad(perfil, limpio));
+            }
+        }
+
+        return toResponse(perfil);
+
     }
 }
