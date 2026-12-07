@@ -15,12 +15,14 @@ class CvService {
     private final ExtractorTextoPdf extractorTexto;
     private final PerfilService perfilService;
     private final ExtractorPerfil extractorPerfil;
+    private final AnonimizadorCv anonimizador;
 
 
-    CvService(ExtractorTextoPdf extractorTexto, PerfilService perfilService, ExtractorPerfil extractorPerfil) {
+    CvService(ExtractorTextoPdf extractorTexto, PerfilService perfilService, ExtractorPerfil extractorPerfil, AnonimizadorCv anonimizador) {
         this.extractorTexto = extractorTexto;
         this.perfilService = perfilService;
         this.extractorPerfil = extractorPerfil;
+        this.anonimizador = anonimizador;
     }
 
     /**
@@ -31,7 +33,7 @@ class CvService {
      * que abre su propia transacción solo durante el instante en que escribe.
      */
     CvResponse upload(Long usuarioId, byte[] file) {
-        String textoExtraido = extractorTexto.extractTextFromPdf(file);
+        String textoExtraido = anonimizador.anonimizar(extractorTexto.extractTextFromPdf(file));
         perfilService.guardarTextoCv(usuarioId, textoExtraido);
         return new CvResponse(textoExtraido.length(), vistaPrevia(textoExtraido));
     }
