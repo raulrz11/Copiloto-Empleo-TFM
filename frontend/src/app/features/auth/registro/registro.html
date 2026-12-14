@@ -1,0 +1,55 @@
+<main class="pagina">
+    <section class="tarjeta">
+
+        <h1>Registro</h1>
+        <p class="subtitulo">Introduce tus datos para crear una cuenta</p>
+
+        <form (ngSubmit)="enviar()" [formGroup]="formulario">
+
+            <label class="campo">
+                <span>Nombre</span>
+                <input type="text" formControlName="nombre" autocomplete="name">
+                <!-- Corchetes y no .nombre: en un Record la clave puede no existir (lo exige noPropertyAccessFromIndexSignature) -->
+                @if (getMensajeErrorCampo('nombre'); as mensaje) {
+                    <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Email</span>
+                <input type="email" formControlName="email" autocomplete="email">
+                @if (getMensajeErrorCampo('email'); as mensaje) {
+                    <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Contraseña</span>
+                <input type="text" formControlName="password" autocomplete="new-password">
+                @if (getMensajeErrorCampo('password'); as mensaje) {
+                    <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Confirmar contraseña</span>
+                <input type="text" formControlName="confirmPassword" autocomplete="new-password">
+                @if (getMensajeErrorCampo('confirmPassword'); as mensaje) {
+                    <small class="error-campo">{{ mensaje }}</small>
+                } @else if (formulario.controls.confirmPassword.touched && formulario.hasError('passwordsMismatch')) {
+                    <small class="error-campo">Las contraseñas no coinciden</small>
+                }
+            </label>
+
+            @if (errorGeneral()) {
+                <p class="error-general" role="alert">{{ errorGeneral() }}</p>
+            }
+
+            <button type="submit" [disabled]="loading()">{{ loading() ? 'Creando cuenta...' : 'Registrarse' }}</button>
+
+        </form>
+
+        <p class="pie">¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>
+        
+    </section>
+</main>
