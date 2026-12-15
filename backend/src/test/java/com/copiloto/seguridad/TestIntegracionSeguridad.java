@@ -23,6 +23,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 // Esto importa la configuración de Testcontainers para usar la base de datos en contenedor
 @Import(TestcontainersConfiguration.class)
 public class TestIntegracionSeguridad {
+    private static final String PASSWORD = "Holahola1";
 
     @Autowired
     MockMvc mockMvc;
@@ -39,7 +40,7 @@ public class TestIntegracionSeguridad {
     @Test
     void conTokenDelRegistroPuedeAcceder() throws Exception {
         String email = emailAleatorio();
-        String token = registrar(email, "contraseña-segura");
+        String token = registrar(email, PASSWORD);
 
         mockMvc.perform(get("/api/usuarios/yo").header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
@@ -49,7 +50,7 @@ public class TestIntegracionSeguridad {
     @Test
     void loginConContraseñaIncorrectaDevuelve401() throws Exception {
         String email = emailAleatorio();
-        registrar(email, "contraseña-segura");
+        registrar(email, PASSWORD);
 
         mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -62,11 +63,11 @@ public class TestIntegracionSeguridad {
     @Test
     void registroConEmailRepetidoDevuelve409() throws Exception {
         String email = emailAleatorio();
-        registrar(email, "contraseña-segura");
+        registrar(email, PASSWORD);
 
         mockMvc.perform(post("/api/auth/registro")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(cuerpoRegistro(email, "contraseña-segura")))
+                        .content(cuerpoRegistro(email, PASSWORD)))
                 .andExpect(status().isConflict());
     }
 
@@ -74,11 +75,11 @@ public class TestIntegracionSeguridad {
     @Test
     void laContrasenaSeGuardaHasheada() throws Exception {
         String email = emailAleatorio();
-        registrar(email, "password-segura");
+        registrar(email, PASSWORD);
 
         Usuario guardado = usuarioRepository.findByEmail(email).orElseThrow();
         assertThat(guardado.getPasswordHash())
-                .isNotEqualTo("password-segura")
+                .isNotEqualTo(PASSWORD)
                 .startsWith("$2");
     }
 

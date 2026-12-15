@@ -16,7 +16,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   // Las peticiones son inmutables: clone crea una copia con la cabecera añadida (como un record de Java)
   // Solo se añade si la ruta es protegida, hay token y no ha caducado; si no, va la petición original
-  console.log('interceptor', req.url, esApiProtegida, token, tokenService.isCurrent());
   const authReq = esApiProtegida && token && tokenService.isCurrent()
     ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : req;
