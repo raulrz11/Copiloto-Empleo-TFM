@@ -1,0 +1,6 @@
+<main class="pagina">
+    <button type="button" (click)="cerrarSesion()">Cerrar sesion</button>
+    @if (usuario()) {
+        <p>{{ usuario()?.nombre }}</p>
+    }
+</main>
