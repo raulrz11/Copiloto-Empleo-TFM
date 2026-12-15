@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap, map } from 'rxjs';
 import { TokenService } from './token.service';
 import { Router } from '@angular/router';
-import { LoginRequest, RegistroRequest, TokenResponse } from './auth.models';
+import { LoginRequest, RegistroRequest, TokenResponse, UsuarioResponse } from './auth.models';
 
 // Es como el @Service de Spring en Angular, se utiliza para marcar una clase como un servicio inyectable.
 @Injectable({
@@ -48,6 +48,10 @@ export class AuthService {
             }),
             map(() => undefined)
         );
+    }
+
+    yo(): Observable<UsuarioResponse> {
+        return this.http.get<UsuarioResponse>('/api/usuarios/yo');
     }
 
     logout() {
