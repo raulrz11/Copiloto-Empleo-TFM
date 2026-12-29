@@ -1,8 +1,7 @@
 export interface RegistroRequest {
     email: string;
     password: string;
-    // el nombre es opcional al registrarse
-    nombre?: string;
+    nombre: string;
 }
 
 export interface LoginRequest {
@@ -19,5 +18,5 @@ export interface TokenResponse {
 export interface UsuarioResponse {
     id: number;
     email: string;
-    nombre: string | null;
+    nombre: string;
 }

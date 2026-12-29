@@ -18,5 +18,6 @@ public record RegistroRequest(
         String password,
         @NotBlank(message = "El nombre es obligatorio")
         @Size(max = 100, message = "El nombre debe tener menos de {max} caracteres")
-        String nombre) {
+        String nombre
+) {
 }

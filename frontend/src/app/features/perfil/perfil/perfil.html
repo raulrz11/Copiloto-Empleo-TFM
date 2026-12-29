@@ -1,6 +1,31 @@
-<main class="pagina">
-    <button type="button" (click)="cerrarSesion()">Cerrar sesion</button>
-    @if (usuario()) {
-        <p>{{ usuario()?.nombre }}</p>
+<header class="barra">
+  <span class="marca">Copiloto de empleo</span>
+  <div class="usuario">
+    @if (usuario(); as usuario) {
+      <span>{{ usuario.nombre }}</span>
+    }
+    <button type="button" class="boton-secundario" (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="contenido">
+    <!-- "perfil(); as datos": guarda el perfil en "datos" solo si no es null; las secciones exigen un perfil, no null -->
+    <!-- No vale [perfil]="perfil()": al ser una función, TypeScript no sabe que la 2ª llamada tampoco es null -->
+    @if (loading()) {
+        <p>Cargando...</p>
+    } @else if (errorGeneral()) {
+        <p class="error-general" role="alert">{{ errorGeneral() }}</p>
+        <button type="button" class="boton-secundario" (click)="cargar()">Reintentar</button>
+    } @else if (perfil(); as datos) {
+        <!-- Cada sección recibe sus datos con [ ] y avisa de sus cambios con ( ) -->
+         <div class="seccion-izq">
+            <app-datos [perfil]="datos" (guardado)="cargar()"></app-datos>
+            <app-experiencias [experiencias]="experiencias()" (cambio)="cargar()"></app-experiencias>
+            <app-habilidades [habilidades]="habilidades()" (cambio)="cargar()"></app-habilidades>
+         </div>
+         <div class="seccion-der">
+            <app-cv [tieneCv]="datos.tieneCv" (cambio)="cargar()"></app-cv>
+         </div>
+
     }
 </main>

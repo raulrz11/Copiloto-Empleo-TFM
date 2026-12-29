@@ -27,7 +27,7 @@ public class AuthService {
 
     @Transactional
     TokenResponse registro(RegistroRequest request) {
-        String email = request.email();
+        String email = normalizar(request.email());
         if (usuarioRepository.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "El email ya existe");
         }

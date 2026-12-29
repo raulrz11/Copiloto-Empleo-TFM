@@ -1,0 +1,43 @@
+<section class="tarjeta">
+  <div class="cabecera">
+    <h2>Datos del perfil</h2>
+    @if (!editando()) {
+        <button type="button" class="boton-secundario" (click)="editar()">Editar</button>
+    }
+  </div>
+
+  @if (editando()) {
+    <form class="formulario" (ngSubmit)="actualizar()" [formGroup]="formulario" novalidate>
+
+        <label class="campo">
+            <span>Título</span>
+            <input type="text" formControlName="titulo">
+            @if (errorDe('titulo'); as mensaje) {
+                <p class="error-campo" role="alert">{{ mensaje }}</p>
+            }
+        </label>
+
+        <label class="campo">
+            <span>Resumen</span>
+            <textarea formControlName="resumen" rows="5"></textarea>
+            @if (errorDe('resumen'); as mensaje) {
+                <p class="error-campo" role="alert">{{ mensaje }}</p>
+            }
+        </label>
+
+        @if (errorGeneral()) {
+            <p class="error-general" role="alert">{{ errorGeneral() }}</p>
+        }
+
+        <div class="acciones">
+            <button type="button" class="boton-secundario" (click)="cancelar()">Cancelar</button>
+            <button type="submit" class="boton" [disabled]="loading()">
+                {{ loading() ? 'Guardando...' : 'Guardar' }}</button>
+        </div>
+    </form>
+  } @else {
+    <!-- usamos || y no ?? porque ?? solo actúa con null o undefined, no con un texto vacío -->
+    <p class="titulo">{{ perfil().titulo || 'Sin titulo todavia' }}</p>
+    <p class="resumen">{{ perfil().resumen || 'Añade un resumen o generalo apartir de tu CV' }}</p>
+  }
+</section>

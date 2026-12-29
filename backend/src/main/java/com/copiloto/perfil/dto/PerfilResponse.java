@@ -1,7 +1,5 @@
 package com.copiloto.perfil.dto;
 
-import com.copiloto.perfil.Experiencia;
-
 import java.util.List;
 
 public record PerfilResponse(

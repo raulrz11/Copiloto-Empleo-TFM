@@ -1,0 +1,66 @@
+<section class="tarjeta">
+    <div class="cabecera">
+        <h2>CV</h2>
+    </div>
+
+    <p class="ayuda">Sube tu CV en PDF (maximo 10MB). Antes de analizarlo se eliminan tu email y telefono.</p>
+
+    <div class="subir">
+        <input #selector type="file" accept="application/pdf" (change)="seleccionarArchivo($event)" />
+        <button type="button" class="boton" [disabled]="!archivo() || subiendo()" (click)="subir(selector)">
+            {{ subiendo() ? 'Subiendo...' : 'Subir' }}
+        </button>
+    </div>
+    @if (tieneCv()) {
+        <div class="generar">
+            <button type="button" class="boton" [disabled]="generando()" (click)="generar()">
+                {{ generando() ? 'Generando...' : 'Generar' }}
+            </button>
+        </div>
+    }
+
+    @if (errorGeneral()) {
+        <p class="error-general" role="alert">{{ errorGeneral() }}</p>
+    }
+
+    @if (propuesta(); as p) {
+        <div class="propuesta">
+      <h3>Propuesta de la IA</h3>
+      <p class="aviso">Revísala antes de aplicarla: la IA puede equivocarse.</p>
+
+      <dl>
+        <dt>Titular</dt>
+        <dd>{{ p.titulo || '—' }}</dd>
+        <dt>Resumen</dt>
+        <dd>{{ p.resumen || '—' }}</dd>
+      </dl>
+
+      <h4>Experiencias ({{ p.experiencias.length }})</h4>
+      <ul class="experiencias">
+        @for (exp of p.experiencias; track $index) {
+          <li>
+            <strong>{{ exp.titulo }}</strong>
+            @if (exp.organizacion) { · {{ exp.organizacion }} }
+            <span class="fechas">({{ exp.fechaInicio || '¿?' }} – {{ exp.fechaFin || 'actualidad' }})</span>
+          </li>
+        } @empty {
+          <li class="ayuda">Ninguna</li>
+        }
+      </ul>
+
+      <h4>Habilidades ({{ p.habilidades.length }})</h4>
+      <ul class="chips">
+        @for (habilidad of p.habilidades; track habilidad) {
+          <li class="chip">{{ habilidad }}</li>
+        }
+      </ul>
+
+      <div class="acciones">
+        <button type="button" class="boton-secundario" (click)="descartar()">Descartar</button>
+        <button type="button" class="boton" [disabled]="guardando()" (click)="guardar()">
+          {{ guardando() ? 'Aplicando…' : 'Aplicar a mi perfil' }}
+        </button>
+      </div>
+    </div>
+    }
+</section>

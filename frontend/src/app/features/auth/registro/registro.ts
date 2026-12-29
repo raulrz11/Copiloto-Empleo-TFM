@@ -24,10 +24,14 @@ export class Registro {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  readonly loading = signal(false);
+  readonly errorGeneral = signal<string | null>(null);
+
   readonly formulario = this.fb.nonNullable.group({
     nombre: ['', [
       Validators.required, 
-      Validators.maxLength(100)]],
+      Validators.maxLength(100),
+      Validators.pattern(/\S/)]],
     email: ['', [
       Validators.required, 
       Validators.email, 
@@ -44,9 +48,6 @@ export class Registro {
     validators: passwordsMatch
   });
 
-  readonly loading = signal(false);
-  readonly errorGeneral = signal<string | null>(null);
-
 
   //-- Mensajes de error por campo --//
 
@@ -55,7 +56,8 @@ export class Registro {
   private readonly mensajesErroresCampo: Record<string, Record<string, string>> = {
     nombre: {
       required: 'El nombre es obligatorio',
-      maxlength: 'El nombre no puede tener más de 100 caracteres'
+      maxlength: 'El nombre no puede tener más de 100 caracteres',
+      pattern: 'El nombre no puede estar vacío'
     },
     email: {
       required: 'El email es obligatorio',
@@ -95,7 +97,10 @@ export class Registro {
           // Tambien podria sacarse a un metodo privado del componente para no inyectarlo directamente aqui
           if (err.status === 409) {
             const email = this.formulario.get('email');
+            // Siempre que pongamos setErrors,...
             email?.setErrors({ emailExists: true });
+            // ...debemos marcar el campo como tocado para que se muestre el error
+            email?.markAsTouched();
           } else {
             this.errorGeneral.set(this.mensajeErrorGeneral(err));
           }
@@ -103,6 +108,9 @@ export class Registro {
         }
     });
   }
+
+  
+  // AMBOS ESTAN SACADOS EN FUNCIONES EXTERNAS, PERO LOS MANTENGO EN ESTE COMPONENTE PARA ENTENDER DE DONDE VIENEN LOS MENSAJES DE ERROR
 
   //-- Errores de campo --//
 

@@ -24,67 +24,6 @@ h1 {
   color: var(--color-texto-suave);
 }
 
-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-4);
-}
-
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-1);
-  font-size: var(--texto-sm);
-  font-weight: 500;
-
-  input {
-    padding: var(--espacio-2) var(--espacio-3);
-    font: inherit;
-    font-weight: 400;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-
-    &:focus {
-      outline: 2px solid var(--color-primario);
-      outline-offset: 1px;
-    }
-
-    &.ng-invalid.ng-touched {
-      border-color: var(--color-error);
-    }
-  }
-}
-
-.error-campo,
-.error-general {
-  color: var(--color-error);
-  font-weight: 400;
-}
-
-.error-general {
-  margin: 0;
-}
-
-button {
-  padding: var(--espacio-3);
-  font: inherit;
-  font-weight: 600;
-  color: white;
-  background: var(--color-primario);
-  border: none;
-  border-radius: var(--radio);
-  cursor: pointer;
-
-  &:hover:not(:disabled) {
-    background: var(--color-primario-hover);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-  }
-}
-
 .pie {
   margin: var(--espacio-6) 0 0;
   text-align: center;

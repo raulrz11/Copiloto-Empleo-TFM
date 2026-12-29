@@ -6,7 +6,7 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
-import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClientException;
 
 @Component
 class ExtractorPerfilSpringAi implements ExtractorPerfil {
@@ -34,9 +34,12 @@ class ExtractorPerfilSpringAi implements ExtractorPerfil {
                     // Indica que queremos que la respuesta se mapee a la clase PerfilExtraido
                     .entity(PerfilExtraido.class);
 
-        // ResourceAccessException: la lanza el cliente HTTP de Spring cuando no consigue conectar (Ollama cerrado) o se agota el tiempo de espera. → 503.
-        // ResourceAccessException es una RuntimeException, así que va primero.
-        }catch (ResourceAccessException e){
+        // Fallo al comunicarse con Ollama: no conecta (ResourceAccessException), se agota el tiempo
+        // o la respuesta llega cortada ("Error while extracting response") → 503
+        }catch (RestClientException e){
+            // ResourceAccessException es un tipo de RestClientException, así que queda cubierta
+            // ResourceAccessException: la lanza el cliente HTTP de Spring cuando no consigue conectar (Ollama cerrado) o se agota el tiempo de espera. → 503.
+            // ResourceAccessException es una RuntimeException, así que va primero.
             log.warn("No se ha podido contactar con la IA", e);
             throw new IaNoDisponibleException(e);
         }catch (RuntimeException e){

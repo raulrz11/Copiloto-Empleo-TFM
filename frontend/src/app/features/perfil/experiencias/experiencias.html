@@ -1,0 +1,140 @@
+<section class="tarjeta">
+    <div class="cabecera">
+        <h2>Experiencia y formación</h2>
+        @if (!formularioAbierto()) {
+            <button type="button" class="boton-secundario" (click)="crear()">Añadir</button>
+        }
+    </div>
+    @if (formularioAbierto()) {
+        <form class="formulario formulario-experiencia" (ngSubmit)="guardar()" [formGroup]="formulario" novalidate>
+            <h3>{{ id() === null ? 'Nueva experiencia' : 'Editar experiencia' }}</h3>
+            <div class="fila-campos">
+                <label class="campo">
+                    <span>Tipo</span>
+                    <select formControlName="tipo">
+                        <option value="LABORAL">Laboral</option>
+                        <option value="FORMACION">Formación</option>
+                        <option value="PROYECTO">Proyecto</option>
+                        <option value="OTRO">Otro</option>
+                    </select>
+                </label>
+
+                <label class="campo">
+                    <span>Título</span>
+                    <input type="text" formControlName="titulo" placeholder="Ej: Desarrollador Java" />
+                    @if (errorDe('titulo'); as mensaje) {
+                        <small class="error-campo">{{ mensaje }}</small>
+                    }
+                </label>
+            </div>
+
+            <label class="campo">
+                <span>Empresa o centro</span>
+                <input type="text" formControlName="organizacion" />
+                @if (errorDe('organizacion'); as mensaje) {
+                <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Enlace</span>
+                <input type="url" formControlName="url" />
+                <small class="ayuda"><em>Opcional: repositorio, web del proyecto o de la empresa</em></small>
+                @if (errorDe('url'); as mensaje) {
+                <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <div class="fila-campos">
+                    <label class="campo">
+                    <span>Fecha de inicio</span>
+                    <input type="date" formControlName="fechaInicio" />
+                    @if (errorDe('fechaInicio'); as mensaje) {
+                        <small class="error-campo">{{ mensaje }}</small>
+                    }
+                </label>
+
+                <label class="campo">
+                    <span>Fecha de fin</span>
+                    <input type="date" formControlName="fechaFin" />
+                    <small class="ayuda"><em>Déjala vacía si sigue en curso</em></small>
+                    @if (formulario.controls.fechaFin.touched && formulario.hasError('fechasInvalidas')) {
+                        <small class="error-campo">La fecha de fin no puede ser anterior a la de inicio</small>
+                    }
+                </label>
+            </div>
+
+            <label class="campo">
+                <span>Descripción</span>
+                <textarea formControlName="descripcion" rows="4"></textarea>
+                @if (errorDe('descripcion'); as mensaje) {
+                <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            <label class="campo">
+                <span>Habilidades</span>
+                <input type="text" formControlName="habilidades" placeholder="Java, Spring Boot, PostgreSQL" />
+                <small class="ayuda"><em>Separadas por comas</em></small>
+                @if (errorDe('habilidades'); as mensaje) {
+                <small class="error-campo">{{ mensaje }}</small>
+                }
+            </label>
+
+            @if (errorGeneralGuardar()) {
+                <p class="error-general" role="alert">{{ errorGeneralGuardar() }}</p>
+            }
+
+            <div class="acciones">
+                <button type="button" class="boton-secundario" (click)="cancelar()">Cancelar</button>
+                <button type="submit" class="boton" [disabled]="loading()">
+                    {{ loading() ? 'Guardando...' : 'Guardar' }}</button>
+            </div>
+        </form>
+    }
+
+    @if (errorGeneralEliminar()) {
+        <p class="error-general" role="alert">{{ errorGeneralEliminar() }}</p>
+    }
+
+    <ul class="lista">
+        @for (exp of experiencias(); track exp.id) {
+            <li class="experiencia">
+                <div class="contenido">
+                    <span class="tipo">{{ exp.tipo }}</span>
+                    <h3 class="titulo">{{ exp.titulo }}</h3>
+                    @if (exp.organizacion) {
+                        <p class="organizacion">{{ exp.organizacion }}</p>
+                    }
+                    @if (exp.url) {
+                        <a class="url" [href]="exp.url" target="_blank" rel="noopener noreferrer">{{ exp.url }}</a>
+                    }
+                    <p class="fechas">
+                        @if (exp.fechaInicio) {
+                            {{ exp.fechaInicio | date: 'MM/yyyy' }} –
+                            {{ exp.fechaFin ? (exp.fechaFin | date: 'MM/yyyy') : 'Actualidad' }}
+                        } @else {
+                            Sin fechas
+                        }
+                    </p>
+                    @if (exp.descripcion) {
+                        <p class="descripcion">{{ exp.descripcion }}</p>
+                    }
+                    @if (exp.habilidades.length > 0) {
+                        <ul class="chips">
+                            @for (habilidad of exp.habilidades; track habilidad) {
+                                <li class="chip">{{ habilidad }}</li>
+                            }
+                        </ul>
+                    }
+                </div>
+                <div class="acciones-item">
+                    <button type="button" class="boton-texto" (click)="editar(exp)">Editar</button>
+                    <button type="button" class="boton-texto peligro" (click)="eliminar(exp)">Eliminar</button>
+                </div>
+            </li>
+        } @empty {
+            <li class="ayuda">Todavia no has añadido ninguna experiencia.</li>
+        }
+    </ul>
+</section>

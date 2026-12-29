@@ -1,0 +1,36 @@
+<section class="tarjeta">
+    <div class="cabecera">
+        <h2>Habilidades</h2>
+    </div>
+
+    <form class="nueva-habilidad" (ngSubmit)="agregar()" [formGroup]="formulario" novalidate>
+        <label class="campo">
+            <span class="oculto">Nombre</span>
+            <input type="text" formControlName="nombre" placeholder="Ej: Angular">
+            @if (errorNombre(); as mensaje) {
+                <p class="error-campo" role="alert">{{ mensaje }}</p>
+            }
+        </label>
+        <button type="submit" class="boton" [disabled]="loading()">
+            {{ loading() ? 'Agregando...' : 'Agregar' }}
+        </button>
+    </form>
+
+    @if (errorGeneral()) {
+        <p class="error-general" role="alert">{{ errorGeneral() }}</p>
+    }
+
+    <ul class="chips">
+        @for (habilidad of habilidades(); track habilidad.id) {
+            <li class="chip">
+                {{ habilidad.nombre }}
+                <!-- aria-label: nombre del botón para lectores de pantalla, porque la "×" no dice nada -->
+                <!-- attr. porque aria-label es un atributo HTML, no una propiedad del elemento -->
+                <button type="button" class="borrar" (click)="eliminar(habilidad)" [disabled]="loading()" 
+                [attr.aria-label]="'Eliminar ' + habilidad.nombre">x</button>
+            </li>
+        } @empty {
+            <li class="ayuda">Todavia no has añadido ninguna habilidad</li>
+        }
+    </ul>
+</section>
