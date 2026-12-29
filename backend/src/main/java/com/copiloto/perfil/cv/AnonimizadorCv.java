@@ -11,7 +11,7 @@ class AnonimizadorCv {
 
     // Usamos un pattern especifico para el formato español
     // Mas adelante podemos cambiarlos por uno mas generico si queremos soportar otros paises
-    private static final Pattern TELEFONO = Pattern.compile("(?<!\\\\d)(?:\\\\+34\\\\s?)?(?:\\\\d[\\\\s.-]?){8}\\\\d(?!\\\\d)");
+    private static final Pattern TELEFONO = Pattern.compile("(?<!\\d)(?:(?:\\+|00)34[\\s.-]?)?[6789](?:[\\s.-]?\\d){8}(?!\\d)");
 
     String anonimizar (String texto) {
         if (texto == null || texto.isBlank()) {

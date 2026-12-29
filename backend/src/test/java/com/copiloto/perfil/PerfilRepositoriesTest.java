@@ -110,7 +110,7 @@ public class PerfilRepositoriesTest {
 
     private Long crearUsuario() {
         return jdbc.queryForObject(
-                "INSERT INTO usuario (email, password_hash) VALUES (?, 'x') RETURNING id",
+                "INSERT INTO usuario (email, password_hash, nombre) VALUES (?, 'x', 'Test') RETURNING id",
                 Long.class, "test-" + UUID.randomUUID() + "@ejemplo.com");
     }
 

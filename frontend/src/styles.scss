@@ -48,3 +48,159 @@ body {
   background: var(--color-fondo);
   line-height: 1.5;
 }
+
+/* ---------- Piezas comunes ---------- */
+
+.tarjeta {
+  background: var(--color-superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  padding: var(--espacio-6);
+}
+
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+
+  h2 { margin: 0; }
+}
+
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  font-size: var(--texto-sm);
+  font-weight: 500;
+
+  input, textarea, select {
+    padding: var(--espacio-2) var(--espacio-3);
+    font: inherit;
+    font-weight: 400;
+    background: white;
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+
+    &:focus {
+      outline: 2px solid var(--color-primario);
+      outline-offset: 1px;
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: var(--color-error);
+    }
+  }
+
+  textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+}
+
+.fila-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--espacio-4);
+}
+
+.error-campo,
+.error-general {
+  color: var(--color-error);
+  font-weight: 400;
+  font-size: var(--texto-sm);
+}
+
+.error-general { margin: 0; }
+
+.exito {
+  margin: 0;
+  color: var(--color-exito, #15803d);   // si no existe la variable, usa este verde
+}
+
+.ayuda {
+  margin: 0;
+  font-size: var(--texto-sm);
+  font-weight: 400;
+  color: var(--color-texto-suave);
+}
+
+.acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-2);
+}
+
+/* Botones */
+.boton,
+.boton-secundario {
+  padding: var(--espacio-2) var(--espacio-4);
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid var(--color-primario);
+  border-radius: var(--radio);
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.boton {
+  color: white;
+  background: var(--color-primario);
+
+  &:hover:not(:disabled) { background: var(--color-primario-hover); }
+}
+
+.boton-secundario {
+  color: var(--color-primario);
+  background: transparent;
+
+  &:hover:not(:disabled) {
+    color: white;
+    background: var(--color-primario);
+  }
+}
+
+.boton-texto {
+  padding: 0;
+  font: inherit;
+  font-size: var(--texto-sm);
+  color: var(--color-primario);
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  &:hover { text-decoration: underline; }
+  &.peligro { color: var(--color-error); }
+}
+
+/* Etiquetas (habilidades) */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-sm);
+  background: var(--color-fondo, #f1f5f9);
+  border: 1px solid var(--color-borde);
+  border-radius: 999px;
+}

@@ -28,10 +28,10 @@ final class PropuestaMapper {
                 .toList();
 
         return new PerfilPropuesto(
-                perfilExtraido.titulo(),
-                perfilExtraido.resumen(),
+                texto(perfilExtraido.titulo(), 150),
+                texto(perfilExtraido.resumen(), 5000),
                 experiencias,
-                perfilExtraido.habilidades()
+                habilidades(perfilExtraido.habilidades(), 100)
         );
     }
 
@@ -46,7 +46,7 @@ final class PropuestaMapper {
                 tipo(experienciaExtraida.tipo()),
                 texto(experienciaExtraida.titulo(), 200),
                 texto(experienciaExtraida.organizacion(), 100),
-                null, // Se ignora el campo "url" que devuelve la IA, ya que no lo tenemos en el modelo de datos
+                null, // La IA no extrae la URL (ExperienciaExtraida no tiene ese campo); el usuario puede añadirla después
                 fechaInicio,
                 fechaFin,
                 texto(experienciaExtraida.descripcion(), 5000),

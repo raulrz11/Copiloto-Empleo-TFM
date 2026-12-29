@@ -34,8 +34,8 @@ class HabilidadService {
     HabilidadResponse save(Long usuarioId, HabilidadRequest request) {
         Perfil perfil = perfilService.buscar(usuarioId);
         String nombre = request.nombre().trim();
-        if(habilidadRepository.existsByPerfilIdAndNombreIgnoreCase(perfil.getId(), request.nombre())){
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya tienes la habilidad " + request.nombre() + " en tu perfil");
+        if(habilidadRepository.existsByPerfilIdAndNombreIgnoreCase(perfil.getId(), nombre)){
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya tienes la habilidad " + nombre + " en tu perfil");
         }
 
         return PerfilMapper.habilidad(habilidadRepository.save(new Habilidad(perfil, nombre)));

@@ -56,8 +56,9 @@ export class Login {
     if (err.status === 401) {
       return 'Email o contraseña incorrectos';
     }
-    if (err.status === 0) {
-      return 'No se pudo conectar con el servidor';
+    // Misma lógica que mensajeErrorGeneral (core/http/errores-http.ts); se repite aquí a propósito para ver todos los casos del login
+    if ([0, 502, 503, 504].includes(err.status)) {
+      return 'No se ha podido conectar con el servidor';
     }
     return 'Ha ocurrido un error, intentalo de nuevo mas tarde';
   }
